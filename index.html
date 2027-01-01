@@ -1469,7 +1469,12 @@ $('saveEditModalBtn')?.addEventListener('click', () => {
           btn.style.color = 'var(--accent-ochre)';
           renderPlan();
         });
-
+$('saveTokenBtn').addEventListener('click', () => {
+          state.apiToken = $('settingsTokenInput').value.trim();
+          saveState();
+          renderAll();
+          showToast(state.apiToken ? 'Saved ESV API token locally.' : 'Cleared ESV API token.');
+        });
         $('clearTokenBtn').addEventListener('click', () => {
           state.apiToken = '';
           saveState();
