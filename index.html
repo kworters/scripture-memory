@@ -1326,22 +1326,22 @@
         $('closeEditModalBtn').addEventListener('click', () => $('editModal').classList.add('hidden'));
         $('cancelEditModalBtn')?.addEventListener('click', () => $('editModal')?.classList.add('hidden'));
 
-        $('modalCleanBtn').addEventListener('click', () => {
-          $('editTargetInput').value = cleanEsvText($('editTargetInput').value);
-          $('editContextInput').value = cleanEsvText($('editContextInput').value);
-        });
+       $('modalCleanBtn')?.addEventListener('click', () => {
+  $('editTargetInput').value = cleanEsvText($('editTargetInput').value);
+  $('editContextInput').value = cleanEsvText($('editContextInput').value);
+});
 
-        $('saveEditModalBtn').addEventListener('click', () => {
-          const targetText = cleanEsvText($('editTargetInput').value);
-          const contextText = cleanEsvText($('editContextInput').value);
-          const summary = $('editSummaryInput').value.trim();
-          const sourceUrl = $('editSourceUrlInput').value.trim();
-          state.verses[state.currentWeek] = { targetText, contextText, summary, sourceUrl };
-          saveState();
-          $('editModal').classList.add('hidden');
-          renderAll();
-          showToast(`Saved text for Week ${state.currentWeek}.`);
-        });
+$('saveEditModalBtn')?.addEventListener('click', () => {
+  const targetText = cleanEsvText($('editTargetInput').value);
+  const contextText = cleanEsvText($('editContextInput').value);
+  const summary = $('editSummaryInput').value.trim();
+  const sourceUrl = $('editSourceUrlInput').value.trim();
+  state.verses[state.currentWeek] = { targetText, contextText, summary, sourceUrl };
+  saveState();
+  $('editModal')?.classList.add('hidden');
+  renderAll();
+  showToast(`Saved text for Week ${state.currentWeek}.`);
+});
 
         // Event delegation for 52-Week Plan cards
         $('planContainer').addEventListener('click', (e) => {
