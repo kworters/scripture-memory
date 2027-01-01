@@ -1324,7 +1324,7 @@
         $('missingOpenEditBtn').addEventListener('click', openEditModal);
         $('missingGoSettingsBtn').addEventListener('click', () => switchTab('settings'));
         $('closeEditModalBtn').addEventListener('click', () => $('editModal').classList.add('hidden'));
-        $('cancelEditModalBtn').addEventListener('click', () => $('editModal').classList.add('hidden'));
+        $('cancelEditModalBtn')?.addEventListener('click', () => $('editModal')?.classList.add('hidden'));
 
         $('modalCleanBtn').addEventListener('click', () => {
           $('editTargetInput').value = cleanEsvText($('editTargetInput').value);
