@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scripture Memorization App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-vellum: #F3EFEA;
+      --bg-hover: #ECE7DF;
+      --border-hairline: #E2DCD2;
+      --border-strong: #CCC4B7;
+      --text-primary: #1F1D1A;
+      --text-secondary: #686259;
+      --text-muted: #8C857B;
+      --accent-sage: #2D4F3E;
+      --accent-sage-soft: rgba(45, 79, 62, 0.09);
+      --accent-sage-text: #223E30;
+      --accent-ochre: #9E5A36;
+      --accent-ochre-soft: rgba(158, 90, 54, 0.11);
+      --highlight-wash: rgba(45, 79, 62, 0.11);
+      --keycap-bg: #F3EFEA;
+      --keycap-border: #D5CEC2;
+      --cat-evangelism: #2D4F3E;
+      --cat-apologetics: #3E4E68;
+      --cat-election: #5B4358;
+      --cat-assurance: #6C5532;
+      --cat-misunderstood: #7A3E36;
+    }
+
+    html.evening-ink {
+      --bg-canvas: #141311;
+      --bg-surface: #1D1B18;
+      --bg-vellum: #25221E;
+      --bg-hover: #2E2B26;
+      --border-hairline: #2E2A25;
+      --border-strong: #464038;
+      --text-primary: #EAE5DC;
+      --text-secondary: #9B948A;
+      --text-muted: #767067;
+      --accent-sage: #6FA388;
+      --accent-sage-soft: rgba(111, 163, 136, 0.14);
+      --accent-sage-text: #8CC0A5;
+      --accent-ochre: #D48860;
+      --accent-ochre-soft: rgba(212, 136, 96, 0.15);
+      --highlight-wash: rgba(111, 163, 136, 0.18);
+      --keycap-bg: #26231F;
+      --keycap-border: #3E3932;
+      --cat-evangelism: #7DB095;
+      --cat-apologetics: #8FA4C7;
+      --cat-election: #B894B4;
+      --cat-assurance: #C9AB79;
+      --cat-misunderstood: #D1887E;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vellum-well {
+      background-color: var(--bg-vellum);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .hairline-b { border-bottom: 1px solid var(--border-hairline); }
+    .hairline-t { border-top: 1px solid var(--border-hairline); }
+
+    .text-ink { color: var(--text-primary); }
+    .text-muted-ui { color: var(--text-secondary); }
+    .text-subtle { color: var(--text-muted); }
+    .text-sage { color: var(--accent-sage-text); }
+    .text-ochre { color: var(--accent-ochre); }
+
+    .scripture-serif {
+      font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+      font-optical-sizing: auto;
+      line-height: 1.78;
+      letter-spacing: -0.004em;
+    }
+
+    .scripture-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-ligatures: none;
+      line-height: 1.9;
+      letter-spacing: 0.015em;
+    }
+
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-sage);
+      color: #FAF8F5;
+      border: 1px solid transparent;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    html.evening-ink .btn-primary {
+      color: #141311;
+      font-weight: 600;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: translateY(0.5px); }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background-color: var(--bg-vellum);
+      border-color: var(--border-strong);
+    }
+
+    .input-editorial {
+      background-color: var(--bg-vellum);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .input-editorial::placeholder { color: var(--text-muted); }
+    .input-editorial:focus {
+      outline: none;
+      background-color: var(--bg-surface);
+      border-color: var(--accent-sage);
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.25rem;
+      height: 1.15rem;
+      padding: 0 0.3rem;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.625rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: var(--keycap-bg);
+      border: 1px solid var(--keycap-border);
+      border-radius: 0.25rem;
+    }
+
+    .clause-line {
+      display: block;
+      padding: 0.35rem 0.85rem;
+      margin-bottom: 0.4rem;
+      border-left: 2px solid var(--accent-sage);
+      background-color: var(--accent-sage-soft);
+      border-radius: 0 0.375rem 0.375rem 0;
+    }
+    .clause-line:last-child { margin-bottom: 0; }
+
+    mark.target-highlight {
+      background-color: var(--highlight-wash);
+      color: var(--text-primary);
+      padding: 0.12rem 0.28rem;
+      border-radius: 0.25rem;
+      border-bottom: 2px solid var(--accent-sage);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    #notesDrawer {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #notesDrawer.drawer-closed { transform: translateX(100%); }
+    #notesDrawer.drawer-open { transform: translateX(0); }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== MASTHEAD ==================== -->
+  <header class="sticky top-0 z-30 hairline-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-canvas) 95%, transparent);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-0">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
+        <!-- Clean Title Only -->
+        <div class="flex items-center gap-3">
+          <h1 class="scripture-serif text-lg sm:text-xl font-medium tracking-tight text-ink">Scripture Memorization App</h1>
+          <span class="px-2 py-0.5 rounded text-[10px] font-mono-tabular uppercase tracking-wider" style="background-color: var(--bg-vellum); color: var(--text-secondary); border: 1px solid var(--border-hairline);">52 Weeks</span>
+        </div>
+
+        <!-- Masthead Controls -->
+        <div class="flex items-center gap-2">
+          <div class="hidden md:flex flex-col items-end pr-2">
+            <span class="text-[11px] font-mono-tabular text-muted-ui"><strong id="headerMasteredCount" class="text-ink">0</strong> / 52 mastered</span>
+            <div class="w-24 h-1 rounded-full overflow-hidden mt-1" style="background-color: var(--bg-vellum);">
+              <div id="headerMasteryBar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--accent-sage);"></div>
+            </div>
+          </div>
+
+          <button id="openNotesDrawerBtn" type="button" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer" title="Open Notes Drawer">
+            <span>Notes</span>
+            <span id="headerNotesCount" class="px-1.5 rounded font-mono-tabular text-[10px]" style="background-color: var(--accent-sage-soft); color: var(--accent-sage-text);">0</span>
+          </button>
+
+          <button id="themeToggleBtn" type="button" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer" title="Toggle Archival Paper / Evening Ink">
+            <span id="themeIcon" aria-hidden="true">&#9789;</span>
+            <span id="themeLabel" class="hidden sm:inline">Evening Ink</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Tabs -->
+      <nav class="flex gap-6 overflow-x-auto" aria-label="Primary Navigation">
+        <button type="button" data-tab="week" class="tab-btn pb-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition cursor-pointer">
+          This Week
+        </button>
+        <button type="button" data-tab="plan" class="tab-btn pb-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-muted-ui whitespace-nowrap transition cursor-pointer">
+          52-Week Plan
+        </button>
+        <button type="button" data-tab="settings" class="tab-btn pb-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-muted-ui whitespace-nowrap transition cursor-pointer inline-flex items-center gap-1.5">
+          <span id="settingsTabDot" class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent-ochre);"></span>
+          Settings &amp; API
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Inline Toast Banner -->
+  <div id="toastBanner" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div id="toastInner" class="px-3.5 py-2.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2">
+      <span id="toastMessage" class="leading-relaxed"></span>
+      <button type="button" id="closeToastBtn" class="text-muted-ui hover:text-ink font-mono text-sm px-1 cursor-pointer">&times;</button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: THIS WEEK ==================== -->
+    <section id="tab-week" class="tab-panel space-y-5">
+
+      <!-- Week Navigation Bar -->
+      <div class="surface-card rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button type="button" id="prevWeekBtn" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer" title="Previous Week (Left Arrow)">
+            <span class="keycap">&larr;</span>
+            <span class="hidden sm:inline">Prev</span>
+          </button>
+          <select id="weekSelector" class="input-editorial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer max-w-[210px] sm:max-w-xs">
+            <!-- Populated by JS -->
+          </select>
+          <button type="button" id="nextWeekBtn" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer" title="Next Week (Right Arrow)">
+            <span class="hidden sm:inline">Next</span>
+            <span class="keycap">&rarr;</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span id="weekSectionBadge" class="px-2.5 py-1 rounded-md font-mono-tabular text-[11px] font-medium"></span>
+          <span id="weekMisappliedBadge" class="hidden px-2.5 py-1 rounded-md font-mono-tabular text-[11px] font-medium" style="background-color: var(--accent-ochre-soft); color: var(--accent-ochre); border: 1px solid rgba(158, 90, 54, 0.35);">Commonly Misapplied</span>
+          <span id="weekDueBadge" class="px-2.5 py-1 rounded-md font-mono-tabular text-[11px] font-medium"></span>
+        </div>
+      </div>
+
+      <!-- Main Study Card -->
+      <div class="surface-card rounded-xl p-5 sm:p-7 space-y-5">
+
+        <!-- Heading & Quick Actions -->
+        <div class="flex flex-wrap items-start justify-between gap-3 hairline-b pb-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono-tabular">
+              <span id="weekNumberLabel" class="uppercase tracking-wider text-ochre font-semibold">Week 1 of 52</span>
+              <span class="h-3 w-px" style="background-color: var(--border-strong);" aria-hidden="true"></span>
+              <span id="contextRangeLabel" class="text-muted-ui">Context: Ephesians 2:8–9</span>
+            </div>
+            <h2 id="targetRefHeading" class="scripture-serif text-2xl sm:text-3xl font-medium text-ink">Ephesians 2:8</h2>
+            <p id="targetSummaryWrap" class="hidden text-xs sm:text-sm text-muted-ui leading-relaxed max-w-2xl">
+              <span class="text-[11px] font-mono-tabular uppercase tracking-wider text-subtle mr-1.5">Study Note:</span>
+              <span id="targetFocusNote"></span>
+              <a id="targetSummarySourceLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden ml-2 underline text-sage text-[11px] font-mono-tabular">Source &nearr;</a>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="fetchWeekEsvBtn" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              Fetch ESV
+            </button>
+            <button type="button" id="openEditModalBtn" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              Paste / Edit Text
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Context Block with Target Verse Highlighting -->
+        <div id="contextBlockCard" class="vellum-well rounded-xl overflow-hidden">
+          <button type="button" id="toggleContextBtn" class="w-full px-4 py-2.5 flex items-center justify-between text-left cursor-pointer hover:opacity-90 transition">
+            <div class="flex items-center gap-3 text-[11px] font-mono-tabular">
+              <span class="uppercase tracking-wider font-semibold text-sage">Surrounding Context</span>
+              <span class="h-3 w-px" style="background-color: var(--border-strong);" aria-hidden="true"></span>
+              <span id="contextToggleRef" class="text-muted-ui">Ephesians 2:8–9</span>
+            </div>
+            <span id="contextToggleIcon" class="text-xs font-mono-tabular text-muted-ui">Collapse &minus;</span>
+          </button>
+          <div id="contextBlockBody" class="px-4 sm:px-5 pb-4 pt-2 hairline-t">
+            <p id="contextTextDisplay" class="scripture-serif text-sm sm:text-base text-muted-ui leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Missing Text State -->
+        <div id="missingTextArea" class="hidden vellum-well rounded-xl p-5 sm:p-6 space-y-3">
+          <div class="text-[11px] font-mono-tabular uppercase tracking-wider text-ochre font-semibold">Target Verse Not Added Yet</div>
+          <p class="text-xs sm:text-sm text-muted-ui leading-relaxed">
+            No copyrighted ESV text is bundled in this file. Click <strong>Paste / Edit Text</strong> to enter <strong id="missingRefText" class="text-ink">Ephesians 2:8</strong> manually (bracketed numbers like <code>[8]</code> are automatically stripped), or add your Crossway ESV API v3 token in <strong>Settings &amp; API</strong> to fetch directly.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" id="missingOpenEditBtn" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              Paste Target &amp; Context
+            </button>
+            <button type="button" id="missingGoSettingsBtn" class="btn-secondary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              Configure ESV API Token
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Stage Vanishing Cues Controls -->
+        <div id="drillSection" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-mono-tabular uppercase tracking-wider text-subtle">4-Stage Vanishing Cues Practice</span>
+            <button type="button" id="toggleClauseBtn" class="btn-secondary px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer">
+              Clause View: On
+            </button>
+          </div>
+
+          <div class="vellum-well p-1 rounded-lg grid grid-cols-2 sm:grid-cols-4 gap-1" role="tablist">
+            <button type="button" data-stage="1" class="stage-btn px-2 py-2 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <span class="keycap">1</span><span>Full Text</span>
+            </button>
+            <button type="button" data-stage="2" class="stage-btn px-2 py-2 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <span class="keycap">2</span><span>Exact Dots</span>
+            </button>
+            <button type="button" data-stage="3" class="stage-btn px-2 py-2 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <span class="keycap">3</span><span>First Letters</span>
+            </button>
+            <button type="button" data-stage="4" class="stage-btn px-2 py-2 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer">
+              <span class="keycap">4</span><span>Blank Recall</span>
+            </button>
+          </div>
+
+          <!-- Stage 1, 2, 3 Display Box -->
+          <div id="scriptureDisplayBox" class="vellum-well rounded-xl p-5 sm:p-6 min-h-[150px] flex flex-col justify-between">
+            <div id="scriptureContent"></div>
+            <div class="mt-5 pt-3 hairline-t flex flex-wrap items-center justify-between gap-2 text-[11px] text-subtle">
+              <span>ESV&reg; Bible (<a href="https://www.esv.org" target="_blank" rel="noopener noreferrer" class="underline text-sage">www.esv.org</a>)</span>
+              <span id="stageHintLabel" class="font-mono-tabular text-muted-ui">Stage 1  Full Text</span>
+            </div>
+          </div>
+
+          <!-- Stage 4: Blank Recall & Self-Check -->
+          <div id="recallWorkspace" class="hidden space-y-4">
+            <div class="vellum-well rounded-xl p-6 text-center space-y-3">
+              <div class="text-[11px] font-mono-tabular uppercase tracking-wider text-sage font-semibold">Stage 4  Unassisted Recall</div>
+              <p class="text-xs sm:text-sm text-muted-ui max-w-md mx-auto">
+                Recite <strong id="recallRefLabel" class="text-ink">Ephesians 2:8</strong> aloud from memory, then reveal to verify word-for-word.
+              </p>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button type="button" id="revealVerifyBtn" class="btn-primary px-4 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-2 cursor-pointer">
+                  <span>Reveal &amp; Verify</span>
+                  <span class="keycap" style="background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.3); color: inherit;">Space</span>
+                </button>
+                <button type="button" id="toggleTypingBtn" class="btn-secondary px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
+                  Type &amp; Compare
+                </button>
+              </div>
+            </div>
+
+            <div id="recallTypingArea" class="hidden space-y-2">
+              <textarea id="recallInput" rows="3" placeholder="Type the target verse from memory..." class="input-editorial w-full p-3.5 rounded-lg scripture-serif text-base"></textarea>
+              <div class="flex gap-2">
+                <button type="button" id="compareBtn" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Compare Word-for-Word</button>
+                <button type="button" id="clearRecallBtn" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Clear</button>
+              </div>
+            </div>
+
+            <div id="recallResultBox" class="hidden vellum-well rounded-xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-mono-tabular uppercase tracking-wider text-muted-ui">Self-Check</span>
+                <span id="recallAccuracyBadge" class="px-2 py-0.5 rounded text-xs font-mono-tabular font-semibold" style="background-color: var(--accent-sage-soft); color: var(--accent-sage-text);">--</span>
+              </div>
+              <div id="recallDiffOutput" class="scripture-serif text-base leading-relaxed"></div>
+              <div class="pt-3 hairline-t">
+                <div class="text-[11px] font-mono-tabular text-subtle mb-1">Saved Target Verse:</div>
+                <p id="recallOfficialText" class="scripture-serif text-base sm:text-lg text-ink whitespace-pre-line"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spaced-Repetition Footer -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 hairline-t">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="logRepBtn" class="btn-primary px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
+              Log Rep &amp; Advance
+            </button>
+            <button type="button" id="needsPassBtn" class="btn-secondary px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer">
+              Needs Another Pass
+            </button>
+          </div>
+          <div id="srMetaText" class="flex items-center gap-3 text-[11px] font-mono-tabular text-muted-ui">
+            <span>Interval: 0d</span>
+            <span class="h-3 w-px" style="background-color: var(--border-strong);" aria-hidden="true"></span>
+            <span>Next: Today</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcut Legend & Notes Link -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-subtle">
+        <button type="button" id="openNotesInlineBtn" class="text-sage hover:underline font-medium cursor-pointer">
+          Open Notes Drawer &rarr;
+        </button>
+        <div class="hidden sm:flex items-center gap-4">
+          <span class="inline-flex items-center gap-1"><span class="keycap">1</span>&ndash;<span class="keycap">4</span> Stages</span>
+          <span class="inline-flex items-center gap-1"><span class="keycap">Space</span> Advance / Reveal</span>
+          <span class="inline-flex items-center gap-1"><span class="keycap">&larr;</span><span class="keycap">&rarr;</span> Weeks</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 52-WEEK PLAN ==================== -->
+    <section id="tab-plan" class="tab-panel hidden space-y-6">
+      <div class="surface-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="scripture-serif text-xl sm:text-2xl font-medium text-ink">52-Week Plan</h2>
+          <p class="text-xs text-muted-ui mt-0.5">5 sections, strictly 1 target verse per week. Click any week to open it.</p>
+        </div>
+        <div class="w-full sm:w-56 space-y-1.5">
+          <div class="flex justify-between text-xs font-mono-tabular">
+            <span class="text-muted-ui">Mastery</span>
+            <span class="font-semibold text-sage"><span id="planMasteredCount">0</span> / 52</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-vellum);">
+            <div id="planMasteryBar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--accent-sage);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Section Filter -->
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="planSearchInput" type="text" placeholder="Filter by reference, summary, or week..." class="input-editorial px-3 py-2 rounded-lg text-xs flex-1 min-w-[200px]" />
+        <select id="planSectionFilter" class="input-editorial px-3 py-2 rounded-lg text-xs cursor-pointer">
+          <option value="all">All Sections</option>
+          <option value="evangelism">Evangelism &amp; The Gospel</option>
+          <option value="apologetics">Apologetics &amp; Commonly Misapplied Verses</option>
+          <option value="election">Election, Sovereignty &amp; Assurance</option>
+        </select>
+        <button id="planMisappliedFilterBtn" type="button" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium cursor-pointer" style="border-color: var(--border-hairline); color: var(--accent-ochre);">
+          Commonly Misapplied
+        </button>
+        <select id="planStatusFilter" class="input-editorial px-3 py-2 rounded-lg text-xs cursor-pointer">
+          <option value="all">All Statuses</option>
+          <option value="due">Due Today</option>
+          <option value="mastered">Mastered (14d+)</option>
+          <option value="missing">Missing Text</option>
+        </select>
+      </div>
+
+      <div id="planContainer" class="space-y-7">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SETTINGS & API ==================== -->
+    <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <div class="surface-card rounded-xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="scripture-serif text-xl sm:text-2xl font-medium text-ink">Crossway ESV API v3</h2>
+          <p class="text-xs text-muted-ui mt-1 leading-relaxed">
+            Your API token is stored strictly in your browser's <code>localStorage</code> and used only when you click <strong>Fetch ESV</strong>. All requests set <code>include-verse-numbers=false</code>, normalize en-dashes to hyphens, and strip stray bracketed numbers.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="settingsTokenInput" type="password" placeholder="Paste your ESV API v3 token..." class="input-editorial flex-1 px-3 py-2 rounded-lg text-xs font-mono-tabular" />
+          <button type="button" id="saveTokenBtn" class="btn-primary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer">Save Token</button>
+          <button type="button" id="clearTokenBtn" class="btn-secondary px-4 py-2 rounded-lg text-xs font-medium cursor-pointer">Clear</button>
+        </div>
+        <div id="tokenStatusText" class="text-[11px] font-mono-tabular text-muted-ui">Status: No token saved. Manual paste mode active.</div>
+      </div>
+
+      <!-- Backup & Compliance Tracker -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="surface-card rounded-xl p-5 space-y-4">
+          <h3 class="scripture-serif text-lg font-medium text-ink">Local Backup &amp; Notes Sync</h3>
+          <p class="text-xs text-muted-ui leading-relaxed">
+            Export your entire workspace (saved verses, spaced-repetition progress, and notes) as a single JSON backup, or restore from a file.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="exportBackupBtn" class="btn-primary px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer">Export Full Backup</button>
+            <label class="btn-secondary px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer inline-block">
+              Import Backup
+              <input id="importBackupInput" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+          <div class="pt-3 hairline-t">
+            <button type="button" id="cleanAllNumbersBtn" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+              Clean Bracketed Verse Numbers Across All Saved Weeks
+            </button>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-xl p-5 space-y-3">
+          <h3 class="scripture-serif text-lg font-medium text-ink">Saved Verse Count Tracker</h3>
+          <p class="text-xs text-muted-ui leading-relaxed">
+            Crossway API guidelines limit local display/storage to 500 verses total and less than 50% of any single Bible book.
+          </p>
+          <div class="vellum-well rounded-lg p-3.5 flex items-center justify-between text-xs font-mono-tabular">
+            <span class="text-muted-ui">Saved Target Verses</span>
+            <span id="complianceTotalCount" class="font-semibold text-sage">0 / 500</span>
+          </div>
+          <div id="complianceBookList" class="text-[11px] font-mono-tabular text-muted-ui space-y-1 max-h-36 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="hairline-t py-6 px-4 sm:px-6 mt-10" style="background-color: var(--bg-surface);">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-subtle">
+      <p>
+        Scripture quotations are from the ESV&reg; Bible (The Holy Bible, English Standard Version&reg;), &copy; 2001 by Crossway, a publishing ministry of Good News Publishers.
+      </p>
+      <a href="https://www.esv.org" target="_blank" rel="noopener noreferrer" class="underline text-sage shrink-0">www.esv.org</a>
+    </div>
+  </footer>
+
+  <!-- ==================== SHARED NOTES DRAWER ==================== -->
+  <div id="notesBackdrop" class="hidden fixed inset-0 z-40" style="background-color: rgba(20, 19, 17, 0.42);"></div>
+  <aside id="notesDrawer" class="drawer-closed fixed top-0 right-0 z-50 h-full w-full max-w-md surface-card flex flex-col" aria-label="Notes Drawer">
+    <div class="px-5 py-4 hairline-b flex items-center justify-between">
+      <div>
+        <h3 class="scripture-serif text-lg font-medium text-ink">Notes</h3>
+        <p id="drawerRefLabel" class="text-[11px] font-mono-tabular text-muted-ui">Week 1  Ephesians 2:8</p>
+      </div>
+      <button type="button" id="closeNotesDrawerBtn" class="btn-secondary w-8 h-8 rounded-lg flex items-center justify-center text-sm cursor-pointer">&times;</button>
+    </div>
+
+    <!-- Optional Author Field + Sync Buttons -->
+    <div class="px-5 py-3 hairline-b flex flex-wrap items-center justify-between gap-2" style="background-color: var(--bg-vellum);">
+      <input id="noteAuthorInput" type="text" placeholder="Author (optional)" class="input-editorial px-2.5 py-1 rounded-md text-xs w-36" />
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="exportNotesBtn" class="btn-secondary px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer">Export JSON</button>
+        <label class="btn-secondary px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer inline-block">
+          Import JSON
+          <input id="importNotesInput" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Notes List -->
+    <div id="notesListContainer" class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Compose Note -->
+    <div class="px-5 py-4 hairline-t space-y-2" style="background-color: var(--bg-vellum);">
+      <textarea id="noteInput" rows="3" placeholder="Add an observation, cross-reference, or prayer..." class="input-editorial w-full p-2.5 rounded-lg text-xs leading-relaxed"></textarea>
+      <div class="flex items-center justify-between">
+        <span id="noteEditingIndicator" class="text-[11px] font-mono-tabular text-ochre hidden">Editing note</span>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" id="cancelEditNoteBtn" class="btn-secondary px-2.5 py-1.5 rounded-lg text-xs hidden cursor-pointer">Cancel</button>
+          <button type="button" id="saveNoteBtn" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Post Note</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== PASTE / EDIT PASSAGE MODAL ==================== -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(20, 19, 17, 0.5);">
+    <div class="surface-card rounded-xl max-w-lg w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-2 hairline-b pb-3">
+        <div>
+          <h3 class="scripture-serif text-xl font-medium text-ink">Paste / Edit Passage</h3>
+          <p id="editModalSub" class="text-[11px] font-mono-tabular text-muted-ui">Week 1  Ephesians 2:8</p>
+        </div>
+        <button type="button" id="closeEditModalBtn" class="btn-secondary w-7 h-7 rounded-md flex items-center justify-center text-sm cursor-pointer">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="editTargetInput" class="block text-[11px] font-mono-tabular uppercase tracking-wider text-muted-ui mb-1">
+            Target Verse Text (<span id="editTargetRefLabel"></span>)
+          </label>
+          <textarea id="editTargetInput" rows="3" placeholder="Paste single target verse here..." class="input-editorial w-full p-2.5 rounded-lg scripture-serif text-sm"></textarea>
+        </div>
+
+        <div>
+          <label for="editContextInput" class="block text-[11px] font-mono-tabular uppercase tracking-wider text-muted-ui mb-1">
+            Surrounding Context Passage (<span id="editContextRefLabel"></span>)
+          </label>
+          <textarea id="editContextInput" rows="4" placeholder="Paste full surrounding passage for context highlighting..." class="input-editorial w-full p-2.5 rounded-lg scripture-serif text-sm"></textarea>
+        </div>
+
+        <div>
+          <label for="editSummaryInput" class="block text-[11px] font-mono-tabular uppercase tracking-wider text-muted-ui mb-1">
+            Study Note / Summary (optional — e.g., paste from needgod.net)
+          </label>
+          <textarea id="editSummaryInput" rows="2" placeholder="Leave blank unless adding your own note or transcript excerpt..." class="input-editorial w-full p-2.5 rounded-lg text-xs leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label for="editSourceUrlInput" class="block text-[11px] font-mono-tabular uppercase tracking-wider text-muted-ui mb-1">
+            Source URL (optional)
+          </label>
+          <input id="editSourceUrlInput" type="url" placeholder="https://needgod.net/..." class="input-editorial w-full px-2.5 py-1.5 rounded-lg text-xs font-mono-tabular" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'scripture_memorization_52w_v2';
+      const ESV_API_BASE = 'https://api.esv.org/v3/passage/text/';
+      const INTERVALS = [0, 1, 3, 7, 14, 30];
+
+      const SECTIONS = {
+        evangelism: {
+          id: 'evangelism',
+          title: 'Evangelism & The Gospel',
+          short: 'Evangelism',
+          color: 'var(--cat-evangelism)',
+          range: 'Weeks 1–14',
+          caption: 'The core gospel foundation: human need, Christ’s substitution, and salvation by grace alone through faith alone.'
+        },
+        apologetics: {
+          id: 'apologetics',
+          title: 'Apologetics & Commonly Misapplied Verses',
+          short: 'Apologetics',
+          color: 'var(--cat-apologetics)',
+          range: 'Weeks 15–32',
+          caption: 'Defending the hope within us, Scripture’s authority, the resurrection, and passages commonly pulled out of context to push works-based salvation.'
+        },
+        election: {
+          id: 'election',
+          title: 'Election, Sovereignty & Assurance',
+          short: 'Election & Assurance',
+          color: 'var(--cat-election)',
+          range: 'Weeks 33–52',
+          caption: 'God’s sovereign choice, effectual calling, eternal security, and His faithfulness to finish the work He began.'
+        }
+      };
+
+      const CURRICULUM = [
+        // Section 1: Evangelism & The Gospel (Weeks 1–14)
+        { week: 1, section: 'evangelism', targetRef: 'Ephesians 2:8', contextRef: 'Ephesians 2:8–9', summary: '', misapplied: false },
+        { week: 2, section: 'evangelism', targetRef: 'Ephesians 2:9', contextRef: 'Ephesians 2:8–9', summary: '', misapplied: false },
+        { week: 3, section: 'evangelism', targetRef: 'Titus 3:5', contextRef: 'Titus 3:4–7', summary: '', misapplied: false },
+        { week: 4, section: 'evangelism', targetRef: 'Romans 4:5', contextRef: 'Romans 4:4–5', summary: '', misapplied: false },
+        { week: 5, section: 'evangelism', targetRef: 'John 14:6', contextRef: 'John 14:5–7', summary: '', misapplied: false },
+        { week: 6, section: 'evangelism', targetRef: 'Acts 4:12', contextRef: 'Acts 4:10–12', summary: '', misapplied: false },
+        { week: 7, section: 'evangelism', targetRef: 'Romans 3:23', contextRef: 'Romans 3:21–26', summary: '', misapplied: false },
+        { week: 8, section: 'evangelism', targetRef: 'Romans 6:23', contextRef: 'Romans 6:22–23', summary: '', misapplied: false },
+        { week: 9, section: 'evangelism', targetRef: 'Romans 5:8', contextRef: 'Romans 5:6–9', summary: '', misapplied: false },
+        { week: 10, section: 'evangelism', targetRef: 'John 3:16', contextRef: 'John 3:16–18', summary: '', misapplied: false },
+        { week: 11, section: 'evangelism', targetRef: '2 Corinthians 5:21', contextRef: '2 Corinthians 5:20–21', summary: '', misapplied: false },
+        { week: 12, section: 'evangelism', targetRef: '1 Peter 3:18', contextRef: '1 Peter 3:18', summary: '', misapplied: false },
+        { week: 13, section: 'evangelism', targetRef: 'Mark 1:15', contextRef: 'Mark 1:14–15', summary: '', misapplied: false },
+        { week: 14, section: 'evangelism', targetRef: 'Isaiah 53:5', contextRef: 'Isaiah 53:4–6', summary: '', misapplied: false },
+
+        // Section 2: Apologetics & Commonly Misapplied Verses (Weeks 15–32)
+        { week: 15, section: 'apologetics', targetRef: '1 Peter 3:15', contextRef: '1 Peter 3:15–16', summary: '', misapplied: false },
+        { week: 16, section: 'apologetics', targetRef: 'Colossians 4:5', contextRef: 'Colossians 4:5–6', summary: '', misapplied: false },
+        { week: 17, section: 'apologetics', targetRef: 'Colossians 4:6', contextRef: 'Colossians 4:5–6', summary: '', misapplied: false },
+        { week: 18, section: 'apologetics', targetRef: 'Romans 1:20', contextRef: 'Romans 1:18–21', summary: '', misapplied: false },
+        { week: 19, section: 'apologetics', targetRef: '2 Timothy 3:16', contextRef: '2 Timothy 3:16–17', summary: '', misapplied: false },
+        { week: 20, section: 'apologetics', targetRef: '1 Corinthians 15:3', contextRef: '1 Corinthians 15:3–4', summary: '', misapplied: false },
+        { week: 21, section: 'apologetics', targetRef: '1 Corinthians 15:4', contextRef: '1 Corinthians 15:3–4', summary: '', misapplied: false },
+        { week: 22, section: 'apologetics', targetRef: '2 Corinthians 10:5', contextRef: '2 Corinthians 10:3–5', summary: '', misapplied: false },
+        { week: 23, section: 'apologetics', targetRef: 'Galatians 2:16', contextRef: 'Galatians 2:15–16', summary: '', misapplied: false },
+        { week: 24, section: 'apologetics', targetRef: 'James 2:17', contextRef: 'James 2:14–26', summary: '', misapplied: true },
+        { week: 25, section: 'apologetics', targetRef: 'James 2:24', contextRef: 'James 2:14–26', summary: '', misapplied: true },
+        { week: 26, section: 'apologetics', targetRef: 'Philippians 2:12', contextRef: 'Philippians 2:12–13', summary: '', misapplied: true },
+        { week: 27, section: 'apologetics', targetRef: 'Philippians 2:13', contextRef: 'Philippians 2:12–13', summary: '', misapplied: true },
+        { week: 28, section: 'apologetics', targetRef: 'Matthew 7:21', contextRef: 'Matthew 7:21–23', summary: '', misapplied: true },
+        { week: 29, section: 'apologetics', targetRef: '1 Corinthians 6:9', contextRef: '1 Corinthians 6:9–11', summary: '', misapplied: true },
+        { week: 30, section: 'apologetics', targetRef: '1 Corinthians 6:10', contextRef: '1 Corinthians 6:9–11', summary: '', misapplied: true },
+        { week: 31, section: 'apologetics', targetRef: 'Hebrews 10:26', contextRef: 'Hebrews 10:26–27', summary: '', misapplied: true },
+        { week: 32, section: 'apologetics', targetRef: 'Matthew 25:40', contextRef: 'Matthew 25:37–40', summary: '', misapplied: true },
+
+        // Section 3: Election, Sovereignty & Assurance (Weeks 33–52)
+        { week: 33, section: 'election', targetRef: 'Ephesians 1:4', contextRef: 'Ephesians 1:3–6', summary: '', misapplied: false },
+        { week: 34, section: 'election', targetRef: 'Ephesians 1:5', contextRef: 'Ephesians 1:3–6', summary: '', misapplied: false },
+        { week: 35, section: 'election', targetRef: 'John 6:37', contextRef: 'John 6:37–40', summary: '', misapplied: false },
+        { week: 36, section: 'election', targetRef: 'John 6:44', contextRef: 'John 6:43–45', summary: '', misapplied: false },
+        { week: 37, section: 'election', targetRef: 'Romans 8:29', contextRef: 'Romans 8:28–30', summary: '', misapplied: false },
+        { week: 38, section: 'election', targetRef: 'Romans 8:30', contextRef: 'Romans 8:28–30', summary: '', misapplied: false },
+        { week: 39, section: 'election', targetRef: 'Romans 9:15', contextRef: 'Romans 9:14–18', summary: '', misapplied: false },
+        { week: 40, section: 'election', targetRef: 'Romans 9:16', contextRef: 'Romans 9:14–18', summary: '', misapplied: false },
+        { week: 41, section: 'election', targetRef: 'John 15:16', contextRef: 'John 15:15–16', summary: '', misapplied: false },
+        { week: 42, section: 'election', targetRef: 'Acts 13:48', contextRef: 'Acts 13:46–49', summary: '', misapplied: false },
+        { week: 43, section: 'election', targetRef: 'John 10:28', contextRef: 'John 10:27–30', summary: '', misapplied: false },
+        { week: 44, section: 'election', targetRef: 'John 10:29', contextRef: 'John 10:27–30', summary: '', misapplied: false },
+        { week: 45, section: 'election', targetRef: 'Romans 8:1', contextRef: 'Romans 8:1–2', summary: '', misapplied: false },
+        { week: 46, section: 'election', targetRef: 'Romans 8:38', contextRef: 'Romans 8:37–39', summary: '', misapplied: false },
+        { week: 47, section: 'election', targetRef: 'Romans 8:39', contextRef: 'Romans 8:37–39', summary: '', misapplied: false },
+        { week: 48, section: 'election', targetRef: 'Philippians 1:6', contextRef: 'Philippians 1:4–6', summary: '', misapplied: false },
+        { week: 49, section: 'election', targetRef: '1 John 5:13', contextRef: '1 John 5:11–13', summary: '', misapplied: false },
+        { week: 50, section: 'election', targetRef: 'Jude 24', contextRef: 'Jude 24–25', summary: '', misapplied: false },
+        { week: 51, section: 'election', targetRef: 'Ezekiel 36:26', contextRef: 'Ezekiel 36:25–27', summary: '', misapplied: false },
+        { week: 52, section: 'election', targetRef: 'Ezekiel 36:27', contextRef: 'Ezekiel 36:25–27', summary: '', misapplied: false }
+      ];
+
+      let state = {
+        currentWeek: 1,
+        stage: 1,
+        clauseView: true,
+        contextExpanded: true,
+        theme: 'light',
+        apiToken: '',
+        author: '',
+        verses: {},
+        sr: {},
+        notes: {}
+      };
+
+      let editingNoteId = null;
+      let stage4Revealed = false;
+      let planMisappliedOnly = false;
+      const $ = (id) => document.getElementById(id);
+
+      function cleanEsvText(raw) {
+        if (!raw) return '';
+        return String(raw)
+          .replace(/\[\s*\d+\s*\]/g, '')
+          .replace(/\(\s*ESV\s*\)/gi, '')
+          .replace(/\s{2,}/g, ' ')
+          .replace(/\s+([,.;:!?—])/g, '$1')
+          .trim();
+      }
+
+      function normalizeApiQuery(ref) {
+        return String(ref).replace(/[\u2013\u2014]/g, '-').trim();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function todayISO() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function addDaysISO(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            state = { ...state, ...parsed };
+          }
+        } catch (err) {
+          console.error('Failed to load state:', err);
+        }
+        state.verses = state.verses || {};
+        state.sr = state.sr || {};
+        state.notes = state.notes || {};
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Failed to save state:', err);
+        }
+      }
+
+      function showToast(msg, type = 'info') {
+        const banner = $('toastBanner');
+        const inner = $('toastInner');
+        $('toastMessage').textContent = msg;
+        inner.style.backgroundColor = type === 'error' ? 'var(--accent-ochre-soft)' : 'var(--accent-sage-soft)';
+        inner.style.borderColor = type === 'error' ? 'var(--accent-ochre)' : 'var(--accent-sage)';
+        inner.style.color = 'var(--text-primary)';
+        banner.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => banner.classList.add('hidden'), 4800);
+      }
+
+      const getWeekObj = (num) => CURRICULUM.find((w) => w.week === num) || CURRICULUM[0];
+
+      function getSr(weekNum) {
+        if (!state.sr[weekNum]) {
+          state.sr[weekNum] = { intervalIdx: 0, nextDue: todayISO() };
+        }
+        return state.sr[weekNum];
+      }
+
+      const isDue = (weekNum) => getSr(weekNum).nextDue <= todayISO();
+      const isMastered = (weekNum) => INTERVALS[getSr(weekNum).intervalIdx] >= 14;
+
+      function applyTheme() {
+        const isDark = state.theme === 'dark';
+        document.documentElement.classList.toggle('evening-ink', isDark);
+        $('themeIcon').innerHTML = isDark ? '&#9788;' : '&#9789;';
+        $('themeLabel').textContent = isDark ? 'Archival Paper' : 'Evening Ink';
+      }
+
+      // Stage 2: Exact 1-to-1 letter dots
+      const toExactDots = (text) => text.replace(/[A-Za-z]+/g, (w) => (w.length <= 1 ? w : w[0] + '·'.repeat(w.length - 1)));
+
+      // Stage 3: Pure first letters
+      const toFirstLetters = (text) => text.replace(/[A-Za-z]+/g, (w) => w[0]);
+
+      const splitClauses = (text) => {
+        const parts = text.split(/(?<=[;:—.?!])\s+/).filter(Boolean);
+        return parts.length ? parts : [text];
+      };
+
+      function renderContextHtml(contextText, targetText) {
+        const safeCtx = escapeHtml(contextText);
+        if (!targetText) return safeCtx;
+        const cleanTarget = targetText.trim();
+        const idx = contextText.toLowerCase().indexOf(cleanTarget.toLowerCase());
+        if (idx === -1) return safeCtx;
+        return `${escapeHtml(contextText.slice(0, idx))}<mark class="target-highlight">${escapeHtml(contextText.slice(idx, idx + cleanTarget.length))}</mark>${escapeHtml(contextText.slice(idx + cleanTarget.length))}`;
+      }
+
+      function renderHeaderAndSelectors() {
+        const mastered = CURRICULUM.reduce((acc, w) => acc + (isMastered(w.week) ? 1 : 0), 0);
+        const pct = Math.round((mastered / 52) * 100);
+        $('headerMasteredCount').textContent = mastered;
+        $('headerMasteryBar').style.width = `${pct}%`;
+        $('planMasteredCount').textContent = mastered;
+        $('planMasteryBar').style.width = `${pct}%`;
+
+        $('headerNotesCount').textContent = (state.notes[state.currentWeek] || []).length;
+        $('settingsTabDot').style.backgroundColor = state.apiToken ? 'var(--accent-sage)' : 'var(--accent-ochre)';
+
+        const sel = $('weekSelector');
+        if (sel.options.length === 0) {
+          Object.keys(SECTIONS).forEach((sk) => {
+            const s = SECTIONS[sk];
+            const group = document.createElement('optgroup');
+            group.label = s.title;
+            CURRICULUM.filter((w) => w.section === sk).forEach((w) => {
+              const opt = document.createElement('option');
+              opt.value = w.week;
+              opt.textContent = `Week ${w.week}: ${w.targetRef}${w.misapplied ? ' — Commonly Misapplied' : ''}`;
+              group.appendChild(opt);
+            });
+            sel.appendChild(group);
+          });
+        }
+        sel.value = state.currentWeek;
+      }
+
+      function renderCurrentWeek() {
+        const w = getWeekObj(state.currentWeek);
+        const section = SECTIONS[w.section];
+        const saved = state.verses[w.week] || { targetText: '', contextText: '', summary: '', sourceUrl: '' };
+        const sr = getSr(w.week);
+
+        $('weekNumberLabel').textContent = `Week ${w.week} of 52`;
+        $('contextRangeLabel').textContent = `Context: ${w.contextRef}`;
+        $('targetRefHeading').textContent = w.targetRef;
+
+        const userSummary = (saved.summary || '').trim();
+        const userSourceUrl = (saved.sourceUrl || '').trim();
+        const summaryWrap = $('targetSummaryWrap');
+        const sourceLinkEl = $('targetSummarySourceLink');
+        if (userSummary) {
+          $('targetFocusNote').textContent = userSummary;
+          summaryWrap.classList.remove('hidden');
+          if (userSourceUrl) {
+            sourceLinkEl.href = userSourceUrl;
+            sourceLinkEl.classList.remove('hidden');
+          } else {
+            sourceLinkEl.classList.add('hidden');
+          }
+        } else {
+          $('targetFocusNote').textContent = '';
+          summaryWrap.classList.add('hidden');
+          sourceLinkEl.classList.add('hidden');
+        }
+
+        $('missingRefText').textContent = w.targetRef;
+        $('recallRefLabel').textContent = w.targetRef;
+        $('contextToggleRef').textContent = w.contextRef;
+        $('drawerRefLabel').textContent = `Week ${w.week}  ${w.targetRef}`;
+
+        const sBadge = $('weekSectionBadge');
+        sBadge.textContent = section.short;
+        sBadge.style.backgroundColor = 'var(--bg-vellum)';
+        sBadge.style.color = section.color;
+        sBadge.style.border = '1px solid var(--border-hairline)';
+
+        $('weekMisappliedBadge').classList.toggle('hidden', !w.misapplied);
+
+        const dBadge = $('weekDueBadge');
+        if (isMastered(w.week)) {
+          dBadge.textContent = 'Mastered';
+          dBadge.style.backgroundColor = 'var(--accent-sage-soft)';
+          dBadge.style.color = 'var(--accent-sage-text)';
+        } else if (isDue(w.week)) {
+          dBadge.textContent = 'Due Today';
+          dBadge.style.backgroundColor = 'var(--accent-ochre-soft)';
+          dBadge.style.color = 'var(--accent-ochre)';
+        } else {
+          dBadge.textContent = `Next: ${sr.nextDue}`;
+          dBadge.style.backgroundColor = 'var(--bg-vellum)';
+          dBadge.style.color = 'var(--text-secondary)';
+        }
+
+        const intervalDays = INTERVALS[sr.intervalIdx] || 0;
+        const nextLabel = sr.nextDue <= todayISO() ? 'Today' : sr.nextDue;
+        $('srMetaText').innerHTML = `<span>Interval: ${intervalDays}d</span><span class="h-3 w-px" style="background-color: var(--border-strong);" aria-hidden="true"></span><span>Next: ${nextLabel}</span>`;
+
+        // Context block
+        const ctxDisplay = $('contextTextDisplay');
+        ctxDisplay.innerHTML = saved.contextText
+          ? renderContextHtml(saved.contextText, saved.targetText)
+          : `<span class="italic text-subtle text-xs">No context passage added yet for ${escapeHtml(w.contextRef)}. Use “Paste / Edit Text” or “Fetch ESV” to add it.</span>`;
+        $('contextBlockBody').classList.toggle('hidden', !state.contextExpanded);
+        $('contextToggleIcon').textContent = state.contextExpanded ? 'Collapse −' : 'Expand +';
+
+        const hasTarget = Boolean(saved.targetText);
+        $('missingTextArea').classList.toggle('hidden', hasTarget);
+        $('drillSection').classList.toggle('hidden', !hasTarget);
+        if (!hasTarget) return;
+
+        document.querySelectorAll('.stage-btn').forEach((btn) => {
+          const active = Number(btn.dataset.stage) === state.stage;
+          btn.style.backgroundColor = active ? 'var(--bg-surface)' : 'transparent';
+          btn.style.color = active ? 'var(--text-primary)' : 'var(--text-secondary)';
+          btn.style.boxShadow = active ? '0 1px 2px rgba(0,0,0,0.06)' : 'none';
+        });
+
+        const clauseBtn = $('toggleClauseBtn');
+        clauseBtn.textContent = `Clause View: ${state.clauseView ? 'On' : 'Off'}`;
+        clauseBtn.classList.toggle('hidden', state.stage !== 1);
+
+        const displayBox = $('scriptureDisplayBox');
+        const contentEl = $('scriptureContent');
+        const recallBox = $('recallWorkspace');
+        const hintEl = $('stageHintLabel');
+
+        if (state.stage === 4) {
+          displayBox.classList.add('hidden');
+          recallBox.classList.remove('hidden');
+          $('recallOfficialText').textContent = saved.targetText;
+          if (!stage4Revealed) $('recallResultBox').classList.add('hidden');
+        } else {
+          displayBox.classList.remove('hidden');
+          recallBox.classList.add('hidden');
+          stage4Revealed = false;
+
+          if (state.stage === 1) {
+            hintEl.textContent = `Stage 1  Full Text (${state.clauseView ? 'Clause View' : 'Continuous'})`;
+            contentEl.innerHTML = state.clauseView
+              ? splitClauses(saved.targetText).map((c) => `<span class="clause-line scripture-serif text-lg sm:text-xl text-ink">${escapeHtml(c)}</span>`).join('')
+              : `<p class="scripture-serif text-lg sm:text-xl text-ink">${escapeHtml(saved.targetText)}</p>`;
+          } else if (state.stage === 2) {
+            hintEl.textContent = 'Stage 2  Exact-Length Dots';
+            contentEl.innerHTML = `<p class="scripture-mono text-base sm:text-lg text-ink break-words">${escapeHtml(toExactDots(saved.targetText))}</p>`;
+          } else {
+            hintEl.textContent = 'Stage 3  Pure First Letters';
+            contentEl.innerHTML = `<p class="scripture-mono text-base sm:text-lg text-ink tracking-wide">${escapeHtml(toFirstLetters(saved.targetText))}</p>`;
+          }
+        }
+      }
+
+      function renderPlan() {
+        const container = $('planContainer');
+        const query = $('planSearchInput').value.trim().toLowerCase();
+        const sectionFilter = $('planSectionFilter').value;
+        const statusFilter = $('planStatusFilter').value;
+
+        const keys = Object.keys(SECTIONS).filter((k) => sectionFilter === 'all' || sectionFilter === k);
+        let html = '';
+
+        keys.forEach((sk) => {
+          const s = SECTIONS[sk];
+          const items = CURRICULUM.filter((w) => {
+            if (w.section !== sk) return false;
+            if (planMisappliedOnly && !w.misapplied) return false;
+            const userSummary = (state.verses[w.week]?.summary || '').trim();
+            if (query && !`week ${w.week} ${w.targetRef} ${w.contextRef} ${userSummary}`.toLowerCase().includes(query)) return false;
+            const hasText = Boolean(state.verses[w.week]?.targetText);
+            if (statusFilter === 'due' && !isDue(w.week)) return false;
+            if (statusFilter === 'mastered' && !isMastered(w.week)) return false;
+            if (statusFilter === 'missing' && hasText) return false;
+            return true;
+          });
+
+          if (!items.length) return;
+
+          html += `
+            <div class="space-y-3">
+              <div class="space-y-1 px-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="scripture-serif text-lg sm:text-xl font-medium text-ink flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${s.color};"></span>
+      <div class="surface-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="scripture-serif text-xl sm:text-2xl font-medium text-ink">52-Week Plan</h2>
+          <p class="text-xs text-muted-ui mt-0.5">3 sections, strictly 1 unique target verse per week. Click any week to open it.</p>
+        </div>
+                <p class="text-xs text-muted-ui">${escapeHtml(s.caption)}</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${items.map((w) => {
+                  const isActive = w.week === state.currentWeek;
+                  const hasText = Boolean(state.verses[w.week]?.targetText);
+                  const userSummary = (state.verses[w.week]?.summary || '').trim();
+                  const noteCount = (state.notes[w.week] || []).length;
+                  let statusLabel = 'Due';
+                  let statusStyle = 'background-color: var(--accent-ochre-soft); color: var(--accent-ochre);';
+                  if (isMastered(w.week)) {
+                    statusLabel = 'Mastered';
+                    statusStyle = 'background-color: var(--accent-sage-soft); color: var(--accent-sage-text);';
+                  } else if (!isDue(w.week)) {
+                    statusLabel = 'Scheduled';
+                    statusStyle = 'background-color: var(--bg-vellum); color: var(--text-secondary);';
+                  }
+                  return `
+                    <button type="button" data-jump-week="${w.week}" class="surface-card rounded-xl p-4 text-left space-y-2 hover:border-[var(--border-strong)] transition cursor-pointer ${isActive ? 'ring-1 ring-[var(--accent-sage)]' : ''}">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-mono-tabular uppercase tracking-wider text-muted-ui">Week ${w.week}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-mono-tabular font-medium" style="${statusStyle}">${statusLabel}</span>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="scripture-serif text-base font-medium text-ink">${escapeHtml(w.targetRef)}</span>
+                        ${w.misapplied ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono-tabular font-medium" style="background-color: var(--accent-ochre-soft); color: var(--accent-ochre); border: 1px solid rgba(158, 90, 54, 0.35);">Commonly Misapplied</span>` : ''}
+                      </div>
+                      ${userSummary ? `<p class="text-[11px] text-muted-ui line-clamp-2 leading-relaxed"><span class="uppercase font-mono-tabular text-[9px] text-subtle mr-1">Note:</span>${escapeHtml(userSummary)}</p>` : ''}
+                      <div class="pt-1 flex items-center justify-between text-[10px] font-mono-tabular text-subtle">
+                        <span>${hasText ? 'Text saved' : 'Needs text'}</span>
+                        <span>${noteCount ? `${noteCount} note${noteCount > 1 ? 's' : ''}` : ''}</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = html || `<div class="vellum-well rounded-xl p-8 text-center text-xs text-muted-ui">No weeks match the current filter.</div>`;
+      }
+
+      function renderSettings() {
+        $('settingsTokenInput').value = state.apiToken || '';
+        $('tokenStatusText').textContent = state.apiToken
+          ? 'Status: ESV API token saved locally. Click “Fetch ESV” on any week to load passages.'
+          : 'Status: No token saved. Manual paste mode active.';
+
+        const savedWeeks = Object.keys(state.verses).filter((k) => state.verses[k]?.targetText);
+        $('complianceTotalCount').textContent = `${savedWeeks.length} / 500`;
+
+        const bookCounts = {};
+        savedWeeks.forEach((wk) => {
+          const book = getWeekObj(Number(wk)).targetRef.replace(/\s+\d+:\d+.*$/, '').trim();
+          bookCounts[book] = (bookCounts[book] || 0) + 1;
+        });
+
+        const entries = Object.entries(bookCounts).sort((a, b) => b[1] - a[1]);
+        $('complianceBookList').innerHTML = entries.length
+          ? entries.map(([b, c]) => `<div class="flex justify-between"><span>${escapeHtml(b)}</span><span>${c} verse${c > 1 ? 's' : ''}</span></div>`).join('')
+          : '<div class="italic text-subtle">No verses saved yet.</div>';
+      }
+
+      function renderNotesDrawer() {
+        $('noteAuthorInput').value = state.author || '';
+        const list = state.notes[state.currentWeek] || [];
+        const container = $('notesListContainer');
+
+        if (!list.length) {
+          container.innerHTML = `<div class="vellum-well rounded-lg p-5 text-center text-xs text-muted-ui">No notes for Week ${state.currentWeek} yet.</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map((n) => `
+          <div class="vellum-well rounded-lg p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono-tabular">
+              <span class="font-semibold text-sage">${escapeHtml(n.author || 'Note')}</span>
+              <span class="text-subtle">${escapeHtml(n.ts)}</span>
+            </div>
+            <p class="text-xs text-ink leading-relaxed whitespace-pre-wrap">${escapeHtml(n.text)}</p>
+            <div class="flex justify-end gap-2 pt-1 text-[11px]">
+              <button type="button" data-edit-note="${n.id}" class="text-sage hover:underline cursor-pointer">Edit</button>
+              <button type="button" data-delete-note="${n.id}" class="text-ochre hover:underline cursor-pointer">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderHeaderAndSelectors();
+        renderCurrentWeek();
+        renderPlan();
+        renderSettings();
+        renderNotesDrawer();
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        $(`tab-${tabId}`).classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const active = b.dataset.tab === tabId;
+          b.style.borderColor = active ? 'var(--accent-sage)' : 'transparent';
+          b.style.color = active ? 'var(--text-primary)' : 'var(--text-secondary)';
+          b.classList.toggle('font-semibold', active);
+          b.classList.toggle('font-medium', !active);
+        });
+      }
+
+      function compareRecall() {
+        const saved = state.verses[state.currentWeek]?.targetText || '';
+        const input = $('recallInput').value.trim();
+        const targetWords = saved.split(/\s+/).filter(Boolean);
+        const inputWords = input.split(/\s+/).filter(Boolean);
+        const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+        let matches = 0;
+        const html = targetWords.map((w, i) => {
+          const got = inputWords[i] || '';
+          if (norm(got) === norm(w)) {
+            matches++;
+            return `<span class="text-sage">${escapeHtml(w)}</span>`;
+          }
+          return `<span class="underline decoration-dotted text-ochre" title="You typed: ${escapeHtml(got || '(missing)')}">${escapeHtml(w)}</span>`;
+        }).join(' ');
+
+        const pct = targetWords.length ? Math.round((matches / targetWords.length) * 100) : 0;
+        $('recallAccuracyBadge').textContent = `${pct}% Match (${matches}/${targetWords.length})`;
+        $('recallDiffOutput').innerHTML = html;
+        $('recallResultBox').classList.remove('hidden');
+        stage4Revealed = true;
+      }
+
+      async function fetchCurrentWeekEsv() {
+        if (!state.apiToken) {
+          showToast('Add your Crossway ESV API v3 token in Settings & API first, or paste the text manually.', 'error');
+          switchTab('settings');
+          return;
+        }
+        const w = getWeekObj(state.currentWeek);
+        const btn = $('fetchWeekEsvBtn');
+        btn.disabled = true;
+        btn.textContent = 'Fetching...';
+        try {
+          const fetchRef = async (ref) => {
+            const q = encodeURIComponent(normalizeApiQuery(ref));
+            const url = `${ESV_API_BASE}?q=${q}&include-passage-references=false&include-verse-numbers=false&include-first-verse-numbers=false&include-footnotes=false&include-headings=false`;
+            const res = await fetch(url, { headers: { Authorization: `Token ${state.apiToken}` } });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            return cleanEsvText((data.passages || []).join(' '));
+          };
+          const [targetText, contextText] = await Promise.all([fetchRef(w.targetRef), fetchRef(w.contextRef)]);
+          const existing = state.verses[w.week] || {};
+          state.verses[w.week] = { ...existing, targetText, contextText };
+          saveState();
+          renderAll();
+          showToast(`Fetched ${w.targetRef} and context (${w.contextRef}) from ESV API.`);
+        } catch (err) {
+          showToast(`Could not fetch ESV text (${err.message}). If opening via file://, try a local server or paste manually.`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Fetch ESV';
+        }
+      }
+
+      function toggleDrawer(open) {
+        $('notesDrawer').classList.toggle('drawer-open', open);
+        $('notesDrawer').classList.toggle('drawer-closed', !open);
+        $('notesBackdrop').classList.toggle('hidden', !open);
+      }
+
+      function openEditModal() {
+        const w = getWeekObj(state.currentWeek);
+        const saved = state.verses[w.week] || { targetText: '', contextText: '', summary: '', sourceUrl: '' };
+        $('editModalSub').textContent = `Week ${w.week}  ${w.targetRef}`;
+        $('editTargetRefLabel').textContent = w.targetRef;
+        $('editContextRefLabel').textContent = w.contextRef;
+        $('editTargetInput').value = saved.targetText || '';
+        $('editContextInput').value = saved.contextText || '';
+        $('editSummaryInput').value = saved.summary || '';
+        $('editSourceUrlInput').value = saved.sourceUrl || '';
+        $('editModal').classList.remove('hidden');
+      }
+
+      function downloadJson(filename, obj) {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        $('closeToastBtn').addEventListener('click', () => $('toastBanner').classList.add('hidden'));
+
+        $('themeToggleBtn').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          saveState();
+          applyTheme();
+        });
+
+        $('weekSelector').addEventListener('change', (e) => {
+          state.currentWeek = Number(e.target.value);
+          state.stage = 1;
+          stage4Revealed = false;
+          saveState();
+          renderAll();
+        });
+
+        $('prevWeekBtn').addEventListener('click', () => {
+          state.currentWeek = state.currentWeek > 1 ? state.currentWeek - 1 : 52;
+          state.stage = 1;
+          stage4Revealed = false;
+          saveState();
+          renderAll();
+        });
+
+        $('nextWeekBtn').addEventListener('click', () => {
+          state.currentWeek = state.currentWeek < 52 ? state.currentWeek + 1 : 1;
+          state.stage = 1;
+          stage4Revealed = false;
+          saveState();
+          renderAll();
+        });
+
+        $('toggleContextBtn').addEventListener('click', () => {
+          state.contextExpanded = !state.contextExpanded;
+          saveState();
+          renderCurrentWeek();
+        });
+
+        $('toggleClauseBtn').addEventListener('click', () => {
+          state.clauseView = !state.clauseView;
+          saveState();
+          renderCurrentWeek();
+        });
+
+        document.querySelectorAll('.stage-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.stage = Number(btn.dataset.stage);
+            saveState();
+            renderCurrentWeek();
+          });
+        });
+
+        $('revealVerifyBtn').addEventListener('click', () => {
+          stage4Revealed = true;
+          $('recallDiffOutput').innerHTML = '';
+          $('recallAccuracyBadge').textContent = 'Revealed';
+          $('recallResultBox').classList.remove('hidden');
+        });
+
+        $('toggleTypingBtn').addEventListener('click', () => $('recallTypingArea').classList.toggle('hidden'));
+        $('compareBtn').addEventListener('click', compareRecall);
+        $('clearRecallBtn').addEventListener('click', () => {
+          $('recallInput').value = '';
+          $('recallResultBox').classList.add('hidden');
+        });
+
+        $('logRepBtn').addEventListener('click', () => {
+          const sr = getSr(state.currentWeek);
+          sr.intervalIdx = Math.min(sr.intervalIdx + 1, INTERVALS.length - 1);
+          sr.nextDue = addDaysISO(INTERVALS[sr.intervalIdx]);
+          saveState();
+          renderAll();
+          showToast(`Logged rep for Week ${state.currentWeek}. Next review in ${INTERVALS[sr.intervalIdx]} day(s).`);
+        });
+
+        $('needsPassBtn').addEventListener('click', () => {
+          const sr = getSr(state.currentWeek);
+          sr.intervalIdx = 0;
+          sr.nextDue = todayISO();
+          state.stage = 1;
+          saveState();
+          renderAll();
+          showToast(`Reset Week ${state.currentWeek} to Stage 1 for another pass.`);
+        });
+
+        $('fetchWeekEsvBtn').addEventListener('click', fetchCurrentWeekEsv);
+        $('openEditModalBtn').addEventListener('click', openEditModal);
+        $('missingOpenEditBtn').addEventListener('click', openEditModal);
+        $('missingGoSettingsBtn').addEventListener('click', () => switchTab('settings'));
+        $('closeEditModalBtn').addEventListener('click', () => $('editModal').classList.add('hidden'));
+        $('cancelEditModalBtn').addEventListener('click', () => $('editModal').classList.add('hidden'));
+
+        $('modalCleanBtn').addEventListener('click', () => {
+          $('editTargetInput').value = cleanEsvText($('editTargetInput').value);
+          $('editContextInput').value = cleanEsvText($('editContextInput').value);
+        });
+
+        $('saveEditModalBtn').addEventListener('click', () => {
+          const targetText = cleanEsvText($('editTargetInput').value);
+          const contextText = cleanEsvText($('editContextInput').value);
+          const summary = $('editSummaryInput').value.trim();
+          const sourceUrl = $('editSourceUrlInput').value.trim();
+          state.verses[state.currentWeek] = { targetText, contextText, summary, sourceUrl };
+          saveState();
+          $('editModal').classList.add('hidden');
+          renderAll();
+          showToast(`Saved text for Week ${state.currentWeek}.`);
+        });
+
+        // Event delegation for 52-Week Plan cards
+        $('planContainer').addEventListener('click', (e) => {
+          const card = e.target.closest('[data-jump-week]');
+          if (!card) return;
+          state.currentWeek = Number(card.dataset.jumpWeek);
+          state.stage = 1;
+          stage4Revealed = false;
+          saveState();
+          switchTab('week');
+          renderAll();
+        });
+
+        // Event delegation for Notes List (Edit / Delete)
+        $('notesListContainer').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-note]');
+          const delBtn = e.target.closest('[data-delete-note]');
+          const list = state.notes[state.currentWeek] || [];
+          if (editBtn) {
+            const note = list.find((item) => item.id === editBtn.dataset.editNote);
+            if (!note) return;
+            editingNoteId = note.id;
+            $('noteInput').value = note.text;
+            $('noteAuthorInput').value = note.author || '';
+            $('noteEditingIndicator').classList.remove('hidden');
+            $('cancelEditNoteBtn').classList.remove('hidden');
+            $('saveNoteBtn').textContent = 'Update Note';
+          } else if (delBtn) {
+            state.notes[state.currentWeek] = list.filter((item) => item.id !== delBtn.dataset.deleteNote);
+            saveState();
+            renderNotesDrawer();
+            renderHeaderAndSelectors();
+          }
+        });
+
+        // Notes drawer controls
+        $('openNotesDrawerBtn').addEventListener('click', () => toggleDrawer(true));
+        $('openNotesInlineBtn').addEventListener('click', () => toggleDrawer(true));
+        $('closeNotesDrawerBtn').addEventListener('click', () => toggleDrawer(false));
+        $('notesBackdrop').addEventListener('click', () => toggleDrawer(false));
+
+        $('noteAuthorInput').addEventListener('input', (e) => {
+          state.author = e.target.value;
+          saveState();
+        });
+
+        $('saveNoteBtn').addEventListener('click', () => {
+          const text = $('noteInput').value.trim();
+          if (!text) return;
+          const author = $('noteAuthorInput').value.trim();
+          if (!state.notes[state.currentWeek]) state.notes[state.currentWeek] = [];
+          const list = state.notes[state.currentWeek];
+          if (editingNoteId) {
+            const idx = list.findIndex((n) => n.id === editingNoteId);
+            if (idx !== -1) {
+              list[idx].text = text;
+              list[idx].author = author;
+            }
+            editingNoteId = null;
+          } else {
+            list.unshift({
+              id: `n_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              author,
+              text,
+              ts: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+            });
+          }
+          $('noteInput').value = '';
+          $('noteEditingIndicator').classList.add('hidden');
+          $('cancelEditNoteBtn').classList.add('hidden');
+          $('saveNoteBtn').textContent = 'Post Note';
+          saveState();
+          renderNotesDrawer();
+          renderHeaderAndSelectors();
+        });
+
+        $('cancelEditNoteBtn').addEventListener('click', () => {
+          editingNoteId = null;
+          $('noteInput').value = '';
+          $('noteEditingIndicator').classList.add('hidden');
+          $('cancelEditNoteBtn').classList.add('hidden');
+          $('saveNoteBtn').textContent = 'Post Note';
+        });
+
+        $('exportNotesBtn').addEventListener('click', () => {
+          downloadJson('scripture_notes.json', { exportedAt: new Date().toISOString(), notes: state.notes });
+          showToast('Exported notes JSON.');
+        });
+
+        $('importNotesInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(reader.result);
+              const incoming = data.notes || data;
+              Object.keys(incoming).forEach((wk) => {
+                if (!state.notes[wk]) state.notes[wk] = [];
+                const existingIds = new Set(state.notes[wk].map((n) => n.id));
+                incoming[wk].forEach((note) => {
+                  if (!existingIds.has(note.id)) state.notes[wk].push(note);
+                });
+              });
+              saveState();
+              renderAll();
+              showToast('Merged imported notes cleanly.');
+            } catch (err) {
+              showToast('Invalid JSON notes file.', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Plan filters
+        $('planSearchInput').addEventListener('input', renderPlan);
+        $('planSectionFilter').addEventListener('change', renderPlan);
+        $('planStatusFilter').addEventListener('change', renderPlan);
+        $('planMisappliedFilterBtn').addEventListener('click', () => {
+          planMisappliedOnly = !planMisappliedOnly;
+          const btn = $('planMisappliedFilterBtn');
+          btn.style.backgroundColor = planMisappliedOnly ? 'var(--accent-ochre-soft)' : 'var(--bg-surface)';
+          btn.style.borderColor = planMisappliedOnly ? 'var(--accent-ochre)' : 'var(--border-hairline)';
+          btn.style.color = 'var(--accent-ochre)';
+          renderPlan();
+        });
+
+        $('clearTokenBtn').addEventListener('click', () => {
+          state.apiToken = '';
+          saveState();
+          renderAll();
+          showToast('Cleared ESV API token.');
+        });
+
+        $('exportBackupBtn').addEventListener('click', () => {
+          downloadJson('scripture_memorization_backup.json', state);
+          showToast('Exported full backup JSON.');
+        });
+
+        $('importBackupInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              state = { ...state, ...parsed };
+              saveState();
+              renderAll();
+              showToast('Restored full backup.');
+            } catch (err) {
+              showToast('Invalid backup file.', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        $('cleanAllNumbersBtn').addEventListener('click', () => {
+          Object.keys(state.verses).forEach((wk) => {
+            if (state.verses[wk].targetText) state.verses[wk].targetText = cleanEsvText(state.verses[wk].targetText);
+            if (state.verses[wk].contextText) state.verses[wk].contextText = cleanEsvText(state.verses[wk].contextText);
+          });
+          saveState();
+          renderAll();
+          showToast('Cleaned bracketed verse numbers across all saved passages.');
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target.tagName || '').toLowerCase();
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          if (['1', '2', '3', '4'].includes(e.key)) {
+            state.stage = Number(e.key);
+            saveState();
+            renderCurrentWeek();
+          } else if (e.key === ' ') {
+            e.preventDefault();
+            if (state.stage < 4) {
+              state.stage++;
+              renderCurrentWeek();
+            } else {
+              $('revealVerifyBtn').click();
+            }
+          } else if (e.key === 'ArrowLeft') {
+            $('prevWeekBtn').click();
+          } else if (e.key === 'ArrowRight') {
+            $('nextWeekBtn').click();
+          }
+        });
+      }
+
+      loadState();
+      bindEvents();
+      switchTab('week');
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
